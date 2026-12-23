@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f8fc">
+    <meta name="description" content="Descarrega les versions disponibles de LlistApp per a Android.">
+    <title>Actualitzacions — LlistApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .updates-hero { min-height: 520px; }
+        .updates-art .receipt-card { transform: rotate(3deg); }
+        .updates-list-section { padding-top: 85px; padding-bottom: 95px; }
+        .release-card { min-height: 255px; display: flex; flex-direction: column; align-items: flex-start; }
+        .release-card .release-title { margin: 19px 0 8px; font-size: 15px; }
+        .release-card .release-notes { max-width: 270px; flex-grow: 1; margin: 0 0 17px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+        .release-card .feature-number { max-width: 45%; text-align: right; }
+        .release-download { margin-top: auto; }
+        .release-file { margin: 11px 0 0; color: #9299a8; font-size: 10px; overflow-wrap: anywhere; }
+        .update-status { grid-column: 1 / -1; min-height: 0; color: var(--muted); }
+        .update-status p { color: inherit; }
+        .update-status[hidden] { display: none; }
+        .updates-hint { margin-top: 0; }
+
+        @media (max-width: 760px) {
+            .updates-hero { min-height: 0; }
+            .updates-list-section { padding-top: 70px; padding-bottom: 75px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/projects/llistapp/" aria-label="LlistApp, inici">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>Llist<span>App</span></span>
+        </a>
+        <a class="header-cta" href="#releases">Descarrega l'APK <span>↓</span></a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Obre el menú" aria-expanded="false">☰</button>
+    </header>
+
+    <main>
+        <section class="hero updates-hero">
+            <div class="hero-copy">
+                <div class="eyebrow"><span class="eyebrow-dot"></span> VERSIONS PER A ANDROID</div>
+                <h1><br><span>Actualitza</span> LlistApp</h1>
+                <p class="hero-description">Descarrega l'APK de la versió que vulguis instal·lar. La versió més recent apareix sempre al capdamunt.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#releases">Descarrega l'APK <span>↓</span></a>
+                    <a class="text-link" href="/projects/llistapp/">Descobreix LlistApp <span>↗</span></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section updates-list-section" id="releases">
+            <div class="section-heading">
+                <div class="eyebrow">DESCÀRREGUES DISPONIBLES</div>
+                <h2>Tria la teva versió.</h2>
+                <p>Les versions més recents apareixen primer. Obre el fitxer descarregat al dispositiu Android per instal·lar-lo.</p>
+            </div>
+            <div id="releaseList" class="feature-grid" aria-label="Versions disponibles" aria-live="polite"></div>
+            <article id="status" class="feature-card feature-blue release-card update-status" role="status" hidden>
+                <p></p>
+            </article>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <a class="brand" href="/projects/llistapp/">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>Llist<span>App</span></span>
+        </a>
+        <span>© <span id="year"></span> LlistApp · Fet per facilitar el dia a dia.</span>
+        <a href="mailto:arnautm-dev@proton.me">Contacte ↗</a>
+    </footer>
+
+    <script>
+        const manifestUrl = "/projects/llistapp/update/releases.json";
+        const downloadMode = new URLSearchParams(window.location.search).get("download") === "latest";
+        const releaseList = document.getElementById("releaseList");
+        const status = document.getElementById("status");
+        const menuToggle = document.getElementById("menuToggle");
+        const nav = document.getElementById("nav");
+
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        menuToggle.addEventListener("click", () => {
+            const isOpen = nav.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+            nav.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
+        }));
+
+        function showStatus(message) {
+            status.querySelector("p").textContent = message;
+            status.hidden = false;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(`${dateString}T12:00:00`);
+            if (Number.isNaN(date.getTime())) {
+                throw new Error(`Data de versió no vàlida: ${dateString}`);
+            }
+            return new Intl.DateTimeFormat("ca", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }).format(date);
+        }
+
+        function renderRelease(release, index) {
+            if (!/^[\w.-]+\.apk$/i.test(release.file)) {
+                throw new Error(`Nom de fitxer APK no vàlid: ${release.file}`);
+            }
+
+            const fileUrl = `/projects/llistapp/updates/${encodeURIComponent(release.file)}`;
+            const card = document.createElement("article");
+            card.className = "feature-card feature-blue release-card";
+
+            const icon = document.createElement("div");
+            icon.className = "feature-icon";
+            icon.textContent = "↓";
+
+            const badge = document.createElement("span");
+            badge.className = "feature-number";
+            badge.textContent = index === 0 ? "MÉS RECENT" : "LLISTAPP";
+
+            const title = document.createElement("h3");
+            title.className = "release-title";
+            title.textContent = `Versió del ${formatDate(release.date)}`;
+
+            const notes = document.createElement("p");
+            notes.className = "release-notes";
+            notes.textContent = release.notes || "Actualització de LlistApp.";
+
+            const link = document.createElement("a");
+            link.className = "button button-primary release-download";
+            link.href = fileUrl;
+            link.setAttribute("download", release.file);
+            link.innerHTML = 'Descarrega l’APK <span>↓</span>';
+
+            const fileName = document.createElement("p");
+            fileName.className = "release-file";
+            fileName.textContent = release.file;
+
+            card.append(icon, badge, title, notes, link, fileName);
+            return { card, fileUrl };
+        }
+
+        fetch(manifestUrl)
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`No s’ha pogut carregar la llista de versions (${response.status}).`);
+                }
+                return response.json();
+            })
+            .then((releases) => {
+                if (!Array.isArray(releases) || releases.length === 0) {
+                    throw new Error("Encara no hi ha cap versió disponible.");
+                }
+
+                const rendered = releases.map(renderRelease);
+                rendered.forEach(({ card }) => releaseList.append(card));
+
+                if (downloadMode) {
+                    window.location.replace(rendered[0].fileUrl);
+                }
+            })
+            .catch((error) => {
+                console.error("Error carregant les actualitzacions de LlistApp:", error);
+                showStatus(downloadMode
+                    ? "No s’ha pogut iniciar la descàrrega. Torna a provar-ho més tard o visita la pàgina d’actualitzacions."
+                    : error.message);
+            });
+    </script>
+</body>
+</html>
