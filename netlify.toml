@@ -11,14 +11,12 @@
 [[redirects]]
   from = "/llup"
   to = "/projects/llistapp/update/index.html?download=latest"
-  status = 200
-  force = true
+  status = 301
 
 [[redirects]]
   from = "/llup/"
   to = "/projects/llistapp/update/index.html?download=latest"
-  status = 200
-  force = true
+  status = 301
 
 [[headers]]
   for = "/projects/llistapp/update/*.apk"
