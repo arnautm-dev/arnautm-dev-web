@@ -117,7 +117,7 @@
                 throw new Error(`Nom de fitxer APK no vàlid: ${release.file}`);
             }
 
-            const fileUrl = `/projects/llistapp/updates/${encodeURIComponent(release.file)}`;
+            const fileUrl = `/projects/llistapp/update/${encodeURIComponent(release.file)}`;
             const card = document.createElement("article");
             card.className = "feature-card feature-blue release-card";
 
