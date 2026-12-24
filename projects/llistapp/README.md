@@ -236,7 +236,7 @@ Per publicar una actualització:
 1. Genera el nou APK des d'Android Studio.
 2. Copia el fitxer APK a `projects/llistapp/update/`.
 3. Obre `projects/llistapp/update/index.html`.
-4. Afegeix la nova versió al principi de l'array `releases`.
+4. Afegeix la nova versió a l'array `releases` (l'ordre visual i la descàrrega automàtica s'ordenen per data).
 5. Indica la data de publicació, el nom exacte del fitxer i les notes de la versió.
 6. Desa els canvis.
 7. Publica els fitxers al repositori perquè Netlify desplegui la nova versió.

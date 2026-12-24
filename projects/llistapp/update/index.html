@@ -80,10 +80,12 @@
     </footer>
 
     <script>
-        // Afegeix les versions noves al principi perquè /llup descarregui sempre la més recent.
+        // Ordena per data perquè la versió més recent aparegui i es descarregui primer.
         const releases = [
-            { date: "2026-12-13", file: "llistapp-20261213.apk", notes: "Primera versió de l'app." }
+            { date: "2026-12-24", file: "llistapp-20261224.apk", notes: "Solució d'errors." },
+            { date: "2026-12-23", file: "llistapp-20261223.apk", notes: "Primera versió de l'app." },
         ];
+        const orderedReleases = [...releases].sort((a, b) => b.date.localeCompare(a.date));
         const downloadMode = new URLSearchParams(window.location.search).get("download") === "latest";
         const releaseList = document.getElementById("releaseList");
         const status = document.getElementById("status");
@@ -160,7 +162,7 @@
                 throw new Error("Encara no hi ha cap APK disponible.");
             }
 
-            const rendered = releases.map(renderRelease);
+            const rendered = orderedReleases.map(renderRelease);
             rendered.forEach(({ card }) => releaseList.append(card));
 
             if (downloadMode) {
