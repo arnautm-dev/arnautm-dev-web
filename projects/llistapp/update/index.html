@@ -18,6 +18,7 @@
         .updates-list-section { padding-top: 70px; padding-bottom: 90px; }
         .release-card { min-height: 245px; display: flex; flex-direction: column; align-items: flex-start; }
         .release-card .release-title { margin: 19px 0 8px; font-size: 15px; }
+        .release-card .release-date { margin: 0 0 8px; color: var(--muted); font-size: 10px; }
         .release-card .release-notes { max-width: 270px; flex-grow: 1; margin: 0 0 17px; color: var(--muted); font-size: 11px; line-height: 1.7; }
         .release-card .feature-number { max-width: 45%; text-align: right; }
         .release-download { margin-top: auto; }
@@ -82,8 +83,8 @@
     <script>
         // Ordena per data perquè la versió més recent aparegui i es descarregui primer.
         const releases = [
-            { date: "2026-12-24", file: "llistapp-20261224.apk", notes: "Solució d'errors." },
-            { date: "2026-12-23", file: "llistapp-20261223.apk", notes: "Primera versió de l'app." },
+            { version: "5.2.1", date: "2026-12-24", file: "llistapp-20261224.apk", description: "Solució d'errors." },
+            { version: "5.2.1", date: "2026-12-23", file: "llistapp-20261223.apk", description: "Primera versió de l'app." },
         ];
         const orderedReleases = [...releases].sort((a, b) => b.date.localeCompare(a.date));
         const downloadMode = new URLSearchParams(window.location.search).get("download") === "latest";
@@ -114,6 +115,9 @@
         }
 
         function renderRelease(release, index) {
+            if (!release || typeof release.version !== "string" || !/^\d+\.\d+\.\d+$/.test(release.version)) {
+                throw new Error(`Número de versió no vàlid: ${release && release.version}`);
+            }
             if (!release || typeof release.file !== "string" || !/^[\w.-]+\.apk$/i.test(release.file)) {
                 throw new Error(`Nom de fitxer APK no vàlid: ${release && release.file}`);
             }
@@ -132,12 +136,19 @@
 
             const title = document.createElement("h3");
             title.className = "release-title";
-            title.textContent = `Versió del ${formatDate(release.date)}`;
+            title.textContent = release.version;
+
+            const date = document.createElement("p");
+            date.className = "release-date";
+            const dateLabel = document.createElement("time");
+            dateLabel.dateTime = release.date;
+            dateLabel.textContent = formatDate(release.date);
+            date.append(dateLabel);
 
             const notes = document.createElement("p");
             notes.className = "release-notes";
-            notes.textContent = typeof release.notes === "string" && release.notes
-                ? release.notes
+            notes.textContent = typeof release.description === "string" && release.description
+                ? release.description
                 : "Actualització de LlistApp.";
 
             const link = document.createElement("a");
@@ -153,7 +164,7 @@
             fileName.className = "release-file";
             fileName.textContent = release.file;
 
-            card.append(icon, badge, title, notes, link, fileName);
+            card.append(icon, badge, title, date, notes, link, fileName);
             return { card, fileUrl };
         }
 

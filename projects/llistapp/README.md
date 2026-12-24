@@ -84,20 +84,22 @@ Exemple:
 ```javascript
 const releases = [
     {
+        version: "5.2.1",
         date: "2026-12-13",
         file: "llistapp-20261213.apk",
-        notes: "Primera versió de l'app."
+        description: "Primera versió de l'app."
     }
 ];
 ```
 
-Cada element representa una versió i conté tres propietats:
+Cada element representa una versió i conté aquestes propietats:
 
 | Propietat | Descripció |
 |---|---|
+| `version` | Número de versió que es mostra com a títol (per exemple, `5.2.4`). |
 | `date` | Data de publicació de la versió (`YYYY-MM-DD`). |
 | `file` | Nom exacte del fitxer APK. |
-| `notes` | Descripció dels canvis de la versió. |
+| `description` | Breu resum dels canvis de la versió. |
 
 Les versions s'han d'afegir al principi de l'array. D'aquesta manera, la primera entrada sempre correspon a la versió més recent.
 
@@ -110,6 +112,7 @@ JavaScript recorre l'array `releases` i genera una targeta per cada versió.
 Cada targeta inclou:
 - Icona de descàrrega.
 - Indicador de versió més recent.
+- Número de versió com a títol.
 - Data de publicació.
 - Descripció de l'actualització.
 - Botó per descarregar l'APK.
@@ -237,7 +240,7 @@ Per publicar una actualització:
 2. Copia el fitxer APK a `projects/llistapp/update/`.
 3. Obre `projects/llistapp/update/index.html`.
 4. Afegeix la nova versió a l'array `releases` (l'ordre visual i la descàrrega automàtica s'ordenen per data).
-5. Indica la data de publicació, el nom exacte del fitxer i les notes de la versió.
+5. Indica el número de versió, la data de publicació, el nom exacte del fitxer i un resum dels canvis.
 6. Desa els canvis.
 7. Publica els fitxers al repositori perquè Netlify desplegui la nova versió.
 8. Comprova que la pàgina mostri correctament l'actualització i que l'APK es pugui descarregar.
@@ -247,14 +250,16 @@ Exemple d'una nova publicació:
 ```javascript
 const releases = [
     {
+        version: "5.2.1",
         date: "2026-12-23",
         file: "llistapp-20261223.apk",
-        notes: "Millores de rendiment i correcció d'errors."
+        description: "Millores de rendiment i correcció d'errors."
     },
     {
+        version: "5.2.0",
         date: "2026-12-13",
         file: "llistapp-20261213.apk",
-        notes: "Primera versió de l'app."
+        description: "Primera versió de l'app."
     }
 ];
 ```
